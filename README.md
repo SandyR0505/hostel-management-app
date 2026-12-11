@@ -22,6 +22,10 @@ You can also open the folder from VS Code using **File → Open Folder** and use
 
 Run `supabase/schema.sql` once in Supabase SQL Editor. The QR request feature also needs `supabase/registration_addon.sql`. See [SETUP.md](SETUP.md) and [INTEGRATIONS.md](INTEGRATIONS.md) for configuration steps.
 
+## Private deployment status
+
+The Netlify project is configured for private-only access. Supabase's project URL and publishable client key are configured there. Add the server-only Supabase service-role key and Razorpay test credentials directly in Netlify when ready; do not paste secrets into chat or GitHub. Keep real resident records and documents out until the storage access policies and recovery process have been reviewed.
+
 ## Privacy
 
 This is an MVP and should not be used for real Aadhaar/PAN or other sensitive documents until access controls, audit logging, retention, file scanning and the remaining admin workflows are reviewed. Do not commit `.env.local`, service-role credentials, payment secrets, or resident data. The repository should remain private.
