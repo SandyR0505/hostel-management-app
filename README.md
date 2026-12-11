@@ -14,12 +14,13 @@ You can also open the folder from VS Code using **File → Open Folder** and use
 
 - Supabase email/password authentication and admin/resident roles
 - Resident dashboard, admin workspace, resident search, CSV export, private file upload
-- Cash and UPI payment recording, signed Razorpay webhook and optional Razorpay checkout
+- Cash and UPI payment recording, Razorpay test checkout and signed webhook confirmation
+- Admin-triggered WhatsApp rent reminder using an approved Meta template (credentials and resident opt-in required)
 - Complaints, announcements, QR registration request form and admin approval
 
 ## Database setup
 
-Run `supabase/schema.sql` once in Supabase SQL Editor. The QR request feature also needs `supabase/registration_addon.sql`. See `SETUP.md` for configuration and integration setup.
+Run `supabase/schema.sql` once in Supabase SQL Editor. The QR request feature also needs `supabase/registration_addon.sql`. See [SETUP.md](SETUP.md) and [INTEGRATIONS.md](INTEGRATIONS.md) for configuration steps.
 
 ## Privacy
 

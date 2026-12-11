@@ -1,6 +1,6 @@
 # Hostel Desk hosted MVP setup
 
-The original `index.html` is the local preview. The Next.js app in this folder is the hosted foundation. It includes Supabase email/password login, role-based resident/admin dashboard reads, a private document bucket with RLS, and a signature-verified Razorpay webhook. The scaffold does not yet include the full admin editing/upload interface, automated scheduled reminders, generated PDF receipts, email/WhatsApp delivery, or checkout order creation; those require further implementation and live provider configuration. Don't use the preview/localStorage app for real personal records.
+Hostel Desk is a Next.js app backed by Supabase Auth and Postgres. The resident portal, admin workspace, QR application flow, private document upload, Razorpay order creation/webhook, and an admin-triggered WhatsApp template reminder are included. Provider credentials are not included in this repository. Scheduled reminders, email delivery, PDF receipts, and production security review remain separate follow-up work. Don't upload identity documents until the security review is complete.
 
 ## Run
 
@@ -10,8 +10,9 @@ The original `index.html` is the local preview. The Next.js app in this folder i
 4. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
 5. In Supabase Auth, disable public signups. Create an admin user, then promote it with `update public.profiles set role='admin' where email='ADMIN_EMAIL';` (create the matching profile row first if your Auth setup does not generate it).
 6. Set the Supabase Auth site URL and redirect URLs to your local and production app URLs.
-7. Configure Razorpay webhook URL as `/api/razorpay/webhook`, subscribe to `payment.captured`, and set its webhook secret in `.env.local`. Webhook events update existing pending orders only; checkout order creation is not implemented in this scaffold yet.
-8. Configure Resend sender domain and WhatsApp Business Cloud API sender/templates in their dashboards before sending messages.
+7. In Razorpay, create **test mode** API keys and put the key ID and secret in `.env.local`. Add a webhook for `https://YOUR-HTTPS-HOST/api/razorpay/webhook`, select `payment.captured`, and copy its webhook secret to `RAZORPAY_WEBHOOK_SECRET`. Webhooks need a reachable HTTPS URL; localhost alone cannot receive gateway events.
+8. In Meta for Developers, create/configure a WhatsApp Business Cloud API app. Add the access token and phone number ID to `.env.local`; create and get approval for a `rent_reminder` utility template whose body has four placeholders in this order: hostel name, resident name, billing month, rent amount. Set its exact name/language in `WHATSAPP_TEMPLATE_NAME` and `WHATSAPP_TEMPLATE_LANGUAGE`.
+9. Residents must agree to receive WhatsApp updates. The admin workspace has a per-resident **WhatsApp reminder** button; use it only for opted-in residents. Template delivery requires the live phone number and approved template. Do not send test messages to residents without permission.
 9. Run `npm run dev` and open `http://localhost:3000`; deploy to Vercel after configuring the same environment values there.
 
 ## Data and security
@@ -29,8 +30,8 @@ Hostel name/admin email: placeholders. Reminder automation must run from a sched
 
 ## Provider setup still required
 
-Razorpay: create API keys in test mode, add the test key ID/secret to server env vars, then add a webhook for `/api/razorpay/webhook` with `payment.captured` and its webhook secret. Verify with a test transaction before switching to live keys.
+Razorpay: checkout and signed webhook handling are present. Start with test mode. Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and `SUPABASE_SERVICE_ROLE_KEY` only to server environment settings. Create an HTTPS webhook URL ending in `/api/razorpay/webhook` and subscribe to `payment.captured`. A local `localhost` address is not reachable by Razorpay. Verify a test transaction and webhook before considering live keys.
 
-WhatsApp: create a Meta Business app with WhatsApp Cloud API, add a test recipient/phone number, configure an approved message template, and set the access token, phone number ID, app secret, and verify token as server env vars. Never put these values in `NEXT_PUBLIC_*` variables. Notifications are not active until the send/scheduled-reminder handlers are configured.
+WhatsApp: create a Meta app with WhatsApp Cloud API and use its test recipient first. Obtain an access token and phone number ID, then set `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE`, and `WHATSAPP_GRAPH_API_VERSION` as server environment variables. The app sends an approved template when an admin clicks **WhatsApp reminder**. The app secret and verify token are reserved for a future inbound delivery-status webhook; this app does not currently receive WhatsApp webhook callbacks or schedule reminders. Never put these values in `NEXT_PUBLIC_*` variables.
 
-Deployment: run `pnpm build` locally or import the project into Vercel and configure the environment variables there. A public Vercel deployment has not been made; request approval before publishing. The in-app browser could not connect to the local `localhost` preview, so use a Vercel preview URL after deployment to view the authenticated app.
+Deployment: run `pnpm build` locally or import the private project into Vercel and configure the environment variables there. No deployment has been made. Ask before publishing. Until an HTTPS host is configured, use the app locally at `http://localhost:3000/login`; the ChatGPT in-app browser cannot reach that local address.
