@@ -1,0 +1,2 @@
+import {redirect} from 'next/navigation';import {supabaseServer} from '../../lib/supabase/server';import AdminWorkspace from './workspace';
+export default async function AdminPage(){const s=await supabaseServer();const {data:{user}}=await s.auth.getUser();if(!user)redirect('/login');const {data:p}=await s.from('profiles').select('role').eq('id',user.id).single();if(p?.role!=='admin')redirect('/');return <AdminWorkspace/>}

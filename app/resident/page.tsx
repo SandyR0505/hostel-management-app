@@ -1,0 +1,2 @@
+import {redirect} from 'next/navigation';import {supabaseServer} from '../../lib/supabase/server';import ResidentDashboard from './dashboard';
+export default async function ResidentPage(){const s=await supabaseServer();const {data:{user}}=await s.auth.getUser();if(!user)redirect('/login');const {data:p}=await s.from('profiles').select('role').eq('id',user.id).single();if(p?.role==='admin')redirect('/admin');return <ResidentDashboard userId={user.id}/>}
