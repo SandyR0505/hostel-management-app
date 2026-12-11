@@ -1,6 +1,13 @@
 # Set up payment and WhatsApp test credentials
 
-Use **test/sandbox credentials only** for the first walkthrough. Do not send keys in chat, WhatsApp, or GitHub. Enter them in the local `.env.local` file; that file is gitignored and should stay on this computer.
+Use **test/sandbox credentials only** for the first walkthrough. Do not send keys in chat, WhatsApp, or GitHub. Enter them in the local `.env.local` file or the hosting provider's server-side environment settings; `.env.local` is gitignored and should stay on this computer.
+
+## Email rent reminders (Resend)
+
+1. In Resend, create an API key and verify a sender domain you control. Your account email is not itself an API key or a verified sender address.
+2. Add `RESEND_API_KEY` as a hidden server-side secret, `EMAIL_FROM` as the verified sender (for example, `Hostel Desk <hostel@your-verified-domain>`), and `HOSTEL_OWNER_EMAIL` as the address residents should use to contact the owner. `ADMIN_EMAIL` is used as a fallback contact.
+3. Add the resident's email in the admin resident form and use **Email reminder** to send an individual rent reminder. The message explains the applicable late-fee policy, asks residents who already paid to ignore it, and links to the owner contact when configured.
+4. Send only to residents who expect hostel email updates. Verify the recipient and month in the admin confirmation before sending.
 
 ## Razorpay test mode
 
@@ -31,13 +38,13 @@ In File Explorer, open the project folder, right-click `.env.local`, choose **Op
 
 ## Netlify deployment and client handoff
 
-The private repository is connected to Netlify and the Netlify project has been created. Netlify Free supports Next.js and custom domains, permits commercial projects, and has a hard monthly credit limit; a site can pause when it reaches that limit, and Free has no service-level commitment. Review the [Netlify plan details](https://www.netlify.com/pricing/) and [Next.js runtime docs](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/).
+The public repository is connected to Netlify, and the Netlify site is set to private access. Netlify Free supports Next.js and custom domains, permits commercial projects, and has a hard monthly credit limit; a site can pause when it reaches that limit, and Free has no service-level commitment. Review the [Netlify plan details](https://www.netlify.com/pricing/) and [Next.js runtime docs](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/).
 
-Before a working private preview can run, add these in **Project configuration → Environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `HOSTEL_NAME`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`. Add the `WHATSAPP_*` values after Meta setup. Do not add `RESEND_API_KEY` yet; email sending is not implemented. Never paste secrets into chat or GitHub. Keep test payment keys in a test environment until the end-to-end test is complete.
+Add the needed values in **Project configuration → Environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `HOSTEL_NAME`. Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` only when Razorpay test mode is ready. Add `RESEND_API_KEY`, `EMAIL_FROM`, and `HOSTEL_OWNER_EMAIL` after verifying a Resend sender domain. Add `WHATSAPP_*` values from Meta setup. Never paste secrets into chat or GitHub. Keep test payment keys in a test environment until the end-to-end test is complete.
 
 After environment values are set, trigger a new deploy and test both dashboards with separate accounts. Use a harmless sample for document upload. Then add `hostel.genaipro.in` to Netlify Domains and copy the exact DNS record Netlify displays into GoDaddy for the `hostel` subdomain only; leave the root domain and its mail records unchanged. Add the HTTPS hostname to Supabase Auth's Site URL and Redirect URLs. Set the Razorpay webhook to the exact HTTPS URL ending in `/api/razorpay/webhook`, then verify a test payment.
 
-WhatsApp still needs a Meta Cloud API test token, approved template, and opted-in test recipient. The app does not yet send email, schedule reminders, receive WhatsApp delivery webhooks, or create PDF receipts. Before handing it to a client for real records or money, review Supabase RLS and storage access, backups/restore, account recovery, privacy/retention policy, admin audit logs, and payment reconciliation. Avoid Aadhaar/PAN or other highly sensitive documents until that review is complete.
+WhatsApp still needs an approved template and opted-in test recipient; its temporary token expires. Email reminders need a verified Resend sender and API key. The app does not schedule reminders, receive WhatsApp delivery webhooks, or create PDF receipts. Before handing it to a client for real records or money, review Supabase RLS and storage access, backups/restore, account recovery, privacy/retention policy, admin audit logs, and payment reconciliation. Avoid Aadhaar/PAN or other highly sensitive documents until that review is complete.
 
 ## Official provider references
 

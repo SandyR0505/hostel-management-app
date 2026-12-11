@@ -16,16 +16,17 @@ You can also open the folder from VS Code using **File → Open Folder** and use
 - Resident dashboard, admin workspace, resident search, CSV export, private file upload
 - Cash and UPI payment recording, Razorpay test checkout and signed webhook confirmation
 - Admin-triggered WhatsApp rent reminder using an approved Meta template (credentials and resident opt-in required)
+- Admin-triggered email rent reminder through Resend (verified sender and API key required)
 - Complaints, announcements, QR registration request form and admin approval
 
 ## Database setup
 
 Run `supabase/schema.sql` once in Supabase SQL Editor. The QR request feature also needs `supabase/registration_addon.sql`. See [SETUP.md](SETUP.md) and [INTEGRATIONS.md](INTEGRATIONS.md) for configuration steps.
 
-## Private deployment status
+## Deployment status
 
-The Netlify project is configured for private-only access. Supabase's project URL and publishable client key are configured there. Add the server-only Supabase service-role key and Razorpay test credentials directly in Netlify when ready; do not paste secrets into chat or GitHub. Keep real resident records and documents out until the storage access policies and recovery process have been reviewed.
+The source repository is public and the Netlify site is configured for private-only access. Supabase's project URL and publishable client key are configured in Netlify. Add service and provider secrets directly in Netlify; do not commit them to this public repository. Keep resident records and documents out of GitHub.
 
 ## Privacy
 
-This is an MVP and should not be used for real Aadhaar/PAN or other sensitive documents until access controls, audit logging, retention, file scanning and the remaining admin workflows are reviewed. Do not commit `.env.local`, service-role credentials, payment secrets, or resident data. The repository should remain private.
+This is an MVP and should not be used for real Aadhaar/PAN or other sensitive documents until access controls, audit logging, retention, file scanning and the remaining admin workflows are reviewed. Do not commit `.env.local`, service-role credentials, payment secrets, or resident data. Since this repository is public, keep it limited to source code and blank configuration examples.
