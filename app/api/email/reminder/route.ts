@@ -27,16 +27,18 @@ export async function POST(req:Request){
 
   const hostel=process.env.HOSTEL_NAME||'Hostel Desk';
   const ownerEmail=process.env.HOSTEL_OWNER_EMAIL||process.env.ADMIN_EMAIL||'';
+  const phones=(process.env.HOSTEL_CONTACT_PHONES||'9940707610, 9095321113').split(',').map(x=>x.trim()).filter(Boolean);
+  const phoneText=phones.join(' / ');
   const month=new Date(`${input.period}-01T00:00:00`).toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
   const amount=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(resident.monthly_rent)||0);
   const safeHostel=escapeHtml(hostel),safeName=escapeHtml(resident.full_name),safeMonth=escapeHtml(month),safeAmount=escapeHtml(amount);
-  const contact=ownerEmail?`<p>If you have a question, contact the hostel owner at <a href="mailto:${encodeURIComponent(ownerEmail)}">${escapeHtml(ownerEmail)}</a>.</p>`:'<p>If you have a question, please contact the hostel owner directly.</p>';
+  const contact=(ownerEmail?`<p>If you have a question, contact the hostel owner at <a href="mailto:${encodeURIComponent(ownerEmail)}">${escapeHtml(ownerEmail)}</a>.</p>`:'<p>If you have a question, please contact the hostel owner directly.</p>')+(phones.length?`<p>Mobile: ${phones.map(n=>`<a href="tel:${encodeURIComponent(n)}">${escapeHtml(n)}</a>`).join(' / ')}</p>`:'');
   const resend=new Resend(process.env.RESEND_API_KEY);
   const {data,error:sendError}=await resend.emails.send({
     from:process.env.EMAIL_FROM,
     to:resident.email,
     subject:`${hostel}: rent reminder for ${month}`,
-    text:`${hostel} rent reminder\n\nHello ${resident.full_name}, your rent for ${month} (${amount}) is due. Please arrange payment by the due date. Any late fee will follow hostel policy. If you have already paid, please ignore this reminder. ${ownerEmail?`For questions, contact the hostel owner at ${ownerEmail}.`:'For questions, please contact the hostel owner directly.'}`,
+    text:`${hostel} rent reminder\n\nHello ${resident.full_name}, your rent for ${month} (${amount}) is due. Please arrange payment by the due date. Any late fee will follow hostel policy. If you have already paid, please ignore this reminder. ${ownerEmail?`For questions, contact the hostel owner at ${ownerEmail}.`:'For questions, please contact the hostel owner directly.'}${phones.length?` Mobile: ${phoneText}.`:''}`,
     html:`<div style="font-family:Arial,sans-serif;line-height:1.6;color:#172033"><h2>${safeHostel} rent reminder</h2><p>Hello ${safeName},</p><p>Your rent for <strong>${safeMonth}</strong> (${safeAmount}) is due. Please arrange payment by the due date. Any late fee will follow hostel policy.</p><p>If you have already paid, please ignore this reminder.</p>${contact}<p>Thank you,<br>${safeHostel}</p></div>`,
   });
   if(sendError)return NextResponse.json({error:sendError.message||'Email could not be sent.'},{status:502});
