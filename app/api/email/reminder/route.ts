@@ -27,7 +27,7 @@ export async function POST(req:Request){
 
   const hostel=process.env.HOSTEL_NAME||'Hostel Desk';
   const ownerEmail=process.env.HOSTEL_OWNER_EMAIL||process.env.ADMIN_EMAIL||'';
-  const phones=(process.env.HOSTEL_CONTACT_PHONES||'9940707610, 9095321113').split(',').map(x=>x.trim()).filter(Boolean);
+  const phones=(process.env.HOSTEL_CONTACT_PHONES||'').split(',').map(x=>x.trim()).filter(Boolean);
   const phoneText=phones.join(' / ');
   const month=new Date(`${input.period}-01T00:00:00`).toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
   const amount=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(resident.monthly_rent)||0);
